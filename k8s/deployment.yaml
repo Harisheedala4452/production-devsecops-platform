@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: platform, namespace: production, labels: {app: platform}}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: platform}}
+  template:
+    metadata: {labels: {app: platform}}
+    spec:
+      containers:
+        - name: app
+          image: production-devsecops-platform:1.0.0  # replace with ECR image in AWS
+          ports: [{containerPort: 8080}]
+          resources:
+            requests: {cpu: "100m", memory: "128Mi"}
+            limits: {cpu: "500m", memory: "512Mi"}
+          livenessProbe: {httpGet: {path: /health, port: 8080}, initialDelaySeconds: 5}
+          readinessProbe: {httpGet: {path: /ready, port: 8080}, initialDelaySeconds: 3}
+          securityContext: {runAsNonRoot: true, allowPrivilegeEscalation: false}
