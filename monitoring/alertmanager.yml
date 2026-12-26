@@ -1,0 +1,4 @@
+route: {receiver: default, group_wait: 30s, repeat_interval: 4h}
+receivers:
+  - name: default
+    # Add Slack/email webhook here via secret/env in real use; never commit webhook URLs.
