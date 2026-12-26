@@ -1,0 +1,25 @@
+name: CI
+on: {push: {branches: [main]}, pull_request: {}}
+jobs:
+  test-and-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Gitleaks secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env: {GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"}
+      - name: Build image
+        run: docker build -t production-devsecops-platform:${{ github.sha }} .
+      - name: Trivy image scan (fail HIGH/CRITICAL)
+        uses: aquasecurity/trivy-action@0.24.0
+        with:
+          image-ref: production-devsecops-platform:${{ github.sha }}
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+      # SonarQube: add SONAR_TOKEN/SONAR_HOST_URL secrets, then uncomment:
+      # - uses: SonarSource/sonarqube-scan-action@v2
+      # OWASP Dependency-Check: add dependency-check action when ready.
