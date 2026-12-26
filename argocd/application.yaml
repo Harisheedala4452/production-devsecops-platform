@@ -1,0 +1,13 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata: {name: production-devsecops-platform, namespace: argocd}
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Harisheedala4452/production-devsecops-platform.git  # set after push
+    targetRevision: main
+    path: helm/production-devsecops-platform
+  destination: {server: https://kubernetes.default.svc, namespace: production}
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    syncOptions: [CreateNamespace=true]
