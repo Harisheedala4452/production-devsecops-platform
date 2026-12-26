@@ -1,0 +1,2 @@
+region = "us-east-1"
+# allowed_ssh_cidr = "YOUR.IP/32"
