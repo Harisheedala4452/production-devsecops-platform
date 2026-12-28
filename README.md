@@ -1,6 +1,7 @@
 # Production-Grade Cloud-Native DevSecOps Platform on AWS
 
-> **Honest status (Dec 26, 2026): code-complete locally, NOT deployed to AWS.**
+> **Honest status (Dec 28, 2026): code-complete locally, NOT deployed to AWS.**
+> CI fix prepared Dec 28 (see below); GitHub run not yet verified after the fix — do not claim CI passing until a green run is seen.
 > No AWS resources were created and no cloud charges were incurred building this repo.
 > Do not claim "deployed to AWS/EKS" on a resume until the AWS steps below are actually run and verified.
 
@@ -64,6 +65,20 @@ python3 -m unittest discover -s tests -v
 7. Configure Jenkins credentials (ECR, SonarQube token, kubeconfig) — never commit secrets.
 8. Verify: ALB DNS -> `/health`, Grafana dashboards, Alertmanager test alert. Screenshot/record evidence.
 9. Teardown: `helm uninstall`, `terraform destroy`, delete ECR images.
+
+## CI status / Dec 28, 2026 fix
+All 18 GitHub Actions runs on Dec 26 failed at **Set up job** before any step ran.
+Root cause: the workflow pinned `aquasecurity/trivy-action@0.24.0` (tags <=0.34.2
+were poisoned/deleted in the Mar 2026 Trivy supply-chain incident, so that ref no
+longer resolves) plus Node 20 actions (`checkout@v4`, `setup-python@v5`,
+`gitleaks-action@v2`) after GitHub removed Node 20 from hosted runners (Sep 2026).
+Fix in `.github/workflows/ci.yml`: `checkout@v6`, `setup-python@v6`,
+`gitleaks-action@v3`, `trivy-action@v0.36.0`, `ignore-unfixed: true` (gate fails on
+HIGH/CRITICAL that have fixes), least-privilege `permissions: contents: read`.
+Verified locally Dec 28: 4/4 unit tests pass, 16 YAML files parse, Grafana JSON
+valid, app serves `/health` and `/metrics`. Docker/Terraform/Helm are not installed
+on the build VM, so image build, `terraform validate`, and `helm template` were
+**not** run locally — CI is where the image build/scan gets verified.
 
 ## CI security gates
 Tests -> Gitleaks (secrets) -> SonarQube (quality) -> Trivy (image CVEs, fail HIGH/CRITICAL) ->
