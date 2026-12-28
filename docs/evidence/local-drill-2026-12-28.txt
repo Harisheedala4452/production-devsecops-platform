@@ -1,0 +1,28 @@
+Local drill 2026-12-28T07:13:22Z — 2 replicas as processes (NOT Kubernetes; see docs/LOCAL-KUBERNETES.md)
+== replica :18081 / ==
+{"service": "production-devsecops-platform", "version": "1.0.0", "status": "ok"}
+== :18081 /health /ready ==
+{"status": "healthy"}
+{"status": "ready"}
+== replica :18082 / ==
+{"service": "production-devsecops-platform", "version": "1.0.0", "status": "ok"}
+== :18082 /health /ready ==
+{"status": "healthy"}
+{"status": "ready"}
+== :18081 /metrics ==
+# HELP http_requests_total Total HTTP requests
+# TYPE http_requests_total counter
+http_requests_total{method="GET",path="/",status="200"} 1
+http_requests_total{method="GET",path="/health",status="200"} 1
+http_requests_total{method="GET",path="/ready",status="200"} 1
+# HELP http_request_duration_seconds_sum Sum of request durations
+# TYPE http_request_duration_seconds_sum gauge
+http_request_duration_seconds_sum 0.000051
+# HELP app_uptime_seconds Seconds since start
+# TYPE app_uptime_seconds gauge
+app_uptime_seconds 2.071
+== kill replica1 pid=8598, replica2 must still serve ==
+{"status": "healthy"}
+== restart replica1 ==
+{"status": "healthy"}
+drill done
