@@ -1,9 +1,14 @@
 # Production-Grade Cloud-Native DevSecOps Platform on AWS
 
-> **Honest status (Dec 28, 2026): code-complete locally, NOT deployed to AWS.**
-> CI fix prepared Dec 28 (see below); GitHub run not yet verified after the fix — do not claim CI passing until a green run is seen.
-> No AWS resources were created and no cloud charges were incurred building this repo.
-> Do not claim "deployed to AWS/EKS" on a resume until the AWS steps below are actually run and verified.
+> **Honest status (Dec 28, 2026): CI green on GitHub (runs #19, #20); NOT deployed to AWS/EKS.**
+> Free local Kubernetes path is ready: `bash scripts/deploy-local-kind.sh`
+> (Docker + kind + kubectl on your machine, $0) — see `docs/LOCAL-KUBERNETES.md`.
+> In the build VM a real cluster could not run (no Docker/kubectl; cgroup v2
+> exposes no cpu/memory controllers, k3s fails `failed to find cpu cgroup (v2)`),
+> so a 2-replica process drill was run instead — evidence in
+> `docs/evidence/local-drill-2026-12-28.txt`. Do not claim "deployed to
+> Kubernetes/AWS" until pods are seen Running via the kind script or on EKS.
+> No AWS resources were created and no cloud charges were incurred.
 
 One flagship repo combining the 10-project DevOps roadmap: CI/CD, IaC, GitOps, monitoring, DevSecOps.
 
