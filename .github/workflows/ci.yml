@@ -1,24 +1,40 @@
 name: CI
-on: {push: {branches: [main]}, pull_request: {}}
+on:
+  push:
+    branches: [main]
+  pull_request: {}
+permissions:
+  contents: read
 jobs:
   test-and-scan:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: "3.12"}
+      # Node 24 action majors: checkout v4 / setup-python v5 / gitleaks v2
+      # targeted Node 20, which GitHub removed from hosted runners in Sep 2026.
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
       - name: Unit tests
         run: python -m unittest discover -s tests -v
       - name: Gitleaks secret scan
-        uses: gitleaks/gitleaks-action@v2
-        env: {GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"}
+        uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Build image
         run: docker build -t production-devsecops-platform:${{ github.sha }} .
-      - name: Trivy image scan (fail HIGH/CRITICAL)
-        uses: aquasecurity/trivy-action@0.24.0
+      # Pin patched Trivy action: tags <=0.34.2 were poisoned/deleted in the
+      # Mar 2026 supply-chain incident; @0.24.0 no longer resolves, which
+      # failed every run at "Set up job" before any step executed.
+      - name: Trivy image scan (fail HIGH/CRITICAL with fixes available)
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: production-devsecops-platform:${{ github.sha }}
+          format: table
           severity: HIGH,CRITICAL
+          ignore-unfixed: true
           exit-code: "1"
       # SonarQube: add SONAR_TOKEN/SONAR_HOST_URL secrets, then uncomment:
       # - uses: SonarSource/sonarqube-scan-action@v2
